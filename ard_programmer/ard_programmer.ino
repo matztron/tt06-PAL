@@ -1,5 +1,5 @@
-#define CLK_PIN 13
-#define EN_PIN 12
+#define CLK_PIN 12
+#define EN_PIN 5
 #define DATA_PIN 11
 
 #define TTO_BOARD_RESET 10
@@ -11,7 +11,7 @@
 //#define PROGRAM_MODE
 
 // Data!
-const char* bitstream_c = "0100000000000000000000100000000000000000000100000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000001000000000001000000000001000000000001000000000001000000";
+const char* bitstream_c = "100000000000000000000001000000000000000000000010000000000000000000000100000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000001000000000001000000000001000000000001000000";
 //const uint8_t bitstream[] PROGMEM = {0x08, 0x00, 0x02, 0x30, 0x00, 0x05, 0x80, 0x08, 0x0C, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x08, 0x00, 0x80, 0x08, 0x00, 0xC0};
 const uint8_t bitstream_bit_len = 231;
 uint8_t bit_counter = 0;
@@ -34,19 +34,6 @@ void setup()
 
   Serial.println("Serial is running");
 
-  Serial.println("Type '1' to start");
-  // Hacky: Block until a 1 is sent
-  int do_run = -1;
-  while (do_run != 49) // 49 is '1' in ASCII 
-  {
-    do_run = Serial.read();
-    //Serial.println(do_run);
-    delay(100);
-  }
-
-  Serial.println("Starting!");
-  delay(1000);
-
   // enable pin (Output)
   pinMode(EN_PIN, OUTPUT);
 
@@ -64,9 +51,23 @@ void setup()
   pinMode(O3_PIN, OUTPUT);
 
   // Initial pin states
-  digitalWrite(EN_PIN, LOW);
+  digitalWrite(EN_PIN, HIGH); //!
   digitalWrite(CLK_PIN, LOW);
+  digitalWrite(DATA_PIN, LOW);
   //---
+
+  Serial.println("Type '1' to start");
+  // Hacky: Block until a 1 is sent
+  int do_run = -1;
+  while (do_run != 49) // 49 is '1' in ASCII 
+  {
+    do_run = Serial.read();
+    //Serial.println(do_run);
+    delay(100);
+  }
+
+  Serial.println("Starting!");
+  delay(1000);
 
   // Reset board
   digitalWrite(TTO_BOARD_RESET, HIGH);
@@ -79,11 +80,12 @@ void setup()
   int init_i = 0;
   for (init_i = 0; init_i < bitstream_bit_len+50; init_i++) 
   {
-    send_bit_str(0);
+    send_bit_str('0');
   }
 
   // PROGRAM PAL
   int b_i = 0;
+  bit_counter = 0;
   // program the PAL
   /*for (b_i = 0; b_i < sizeof(bitstream); b_i++) 
   {
